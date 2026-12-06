@@ -52,6 +52,8 @@ public final class WorldCalendar {
         public double seasonTempAmplitude = 8;
         /** En hiver, la pluie des biomes tempérés s'affiche en neige (sans neige ni glace au sol). */
         public boolean winterSnow = true;
+        /** Météo planifiée par Temps selon la saison, avec prévisions (coupe le cycle météo de Minecraft). */
+        public boolean weatherForecast = true;
     }
 
     public record Date(int year, int month, int day, int weekday, long index) {
@@ -230,7 +232,9 @@ public final class WorldCalendar {
         t.putInt("sm", c.summerMonth);
         t.putDouble("amp", c.seasonTempAmplitude);
         t.putBoolean("snow", c.winterSnow);
+        t.putBoolean("fcOn", c.weatherForecast);
         long[][] tl = timeline;
+        t.put("fc", Meteo.toTag(Meteo.previsions));
         t.putLongArray("tlt", tl[0]);
         t.putLongArray("tlg", tl[1]);
         return t;
@@ -259,7 +263,9 @@ public final class WorldCalendar {
         c.summerMonth = t.getInt("sm");
         c.seasonTempAmplitude = t.getDouble("amp");
         c.winterSnow = t.getBoolean("snow");
+        c.weatherForecast = t.getBoolean("fcOn");
         cfg = sane(c);
+        if (t.contains("fc")) Meteo.previsions = Meteo.fromTag(t.getList("fc", Tag.TAG_COMPOUND));
         if (t.contains("tlt")) timeline = new long[][]{t.getLongArray("tlt"), t.getLongArray("tlg")};
     }
 }

@@ -52,10 +52,12 @@ public final class TempsServeur {
             LaPapeterieTemps.LOGGER.warn("Temps : chronologie illisible", e);
         }
         WorldCalendar.timeline = tl;
+        MeteoServeur.start(s);
     }
 
     static void stop() {
         saveTimeline();
+        MeteoServeur.stop();
         tlFile = null;
     }
 
@@ -89,6 +91,7 @@ public final class TempsServeur {
         long nd = fwd < dt && dt - fwd < 200 ? dt : fwd; // pas de petit recul du soleil d'un jour à l'autre
         if (nd != dt) lv.setDayTime(nd);
         lastWritten = nd;
+        MeteoServeur.tick(s, clock, c.paused ? 0 : 24000.0 / (c.dayLengthMinutes * 1200));
 
         if (s.getTickCount() % 20 != 0) return;
         if (s.getTickCount() % 400 == 0) sample(s);
@@ -210,6 +213,19 @@ public final class TempsServeur {
             long now = c.getSource().getServer().overworld().getDayTime();
             c.getSource().sendSuccess(() -> Component.literal("§b📅 " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)
                     + " §7(" + Saison.of(now).nom + ", soleil : " + Horloge.sunText(now) + ")"), false);
+            return 1;
+        }));
+        disp.register(Commands.literal("meteo").executes(c -> {
+            long now = c.getSource().getServer().overworld().getDayTime();
+            StringBuilder sb = new StringBuilder("§b🌦 Prévisions météo");
+            int n = 0;
+            for (Prevision p : Meteo.previsions()) {
+                if (p.end() <= Horloge.clockOf(now)) continue;
+                sb.append("\n§7").append(p.texte());
+                if (++n == 6) break;
+            }
+            if (n == 0) sb.append("\n§7Aucune prévision");
+            c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
             return 1;
         }));
         disp.register(Commands.literal("temps").requires(src -> src.hasPermission(2))

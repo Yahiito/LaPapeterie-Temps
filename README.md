@@ -38,6 +38,9 @@
 - Le jour le plus long tombe le **21 juin** par défaut. Les saisons suivent les solstices et équinoxes : été au 21 juin, automne trois mois plus tard, hiver au 21 décembre, printemps au 21 mars.
 
 ### 🌦️ Météo
+- **Météo planifiée par saison** : Temps décide lui-même du beau temps, de la pluie et des orages (plus d'orages l'été, longues pluies l'automne et l'hiver), et connaît la météo **environ 5 jours à l'avance**.
+- **Prévisions** : début et fin de chaque pluie, orage ou éclaircie, en heure et en jour du calendrier (`/meteo`, et dans l'API pour MinePhone).
+- Un `/weather` reste possible : il devient la météo en cours et les prévisions sont recalculées à partir de sa fin.
 - **Neige d'hiver** : en hiver, la pluie tombe en neige même dans les biomes tempérés (plaine, forêt…), mais **rien ne reste au sol** : ni couche de neige, ni glace. Les biomes chauds (jungle, savane) gardent la pluie. Désactivable (`winterSnow`).
 - Température qui suit l'heure **et la saison** (plus chaud l'été, plus froid l'hiver), état du ciel (ensoleillé, pluie, neige, orage, nuit claire), pour MinePhone et les autres mods.
 
@@ -68,6 +71,7 @@
 | Commande | Qui | Effet |
 |---|---|---|
 | `/date` | Tous | Date, heure, lever et coucher du soleil du jour. |
+| `/meteo` | Tous | Prévisions météo : prochaines périodes avec début et fin. |
 | `/temps` ou `/temps info` | Admin | Résumé : date, soleil, durée d'une journée, réglages été/hiver. |
 | `/temps <minutes>` (ou `/temps duree <minutes>`) | Admin | Durée réelle d'une journée complète (1 à 10000). |
 | `/temps pause` / `/temps reprendre` | Admin | Arrête ou relance le temps. |
@@ -90,6 +94,7 @@
 | `announce` | `true` | Annonce du nouveau jour dans le chat. |
 | `seasonTempAmplitude` | `8` | Écart de température (°C) entre la moyenne et le plein été / plein hiver. |
 | `winterSnow` | `true` | Neige d'hiver dans les biomes tempérés (affichage seulement). |
+| `weatherForecast` | `true` | Météo planifiée par Temps avec prévisions (coupe `doWeatherCycle`). |
 
 ## 🔧 Fonctionnement technique
 
@@ -98,6 +103,8 @@
 - Pour les autres mods, l'heure se lit avec `fr.lapapeterie.temps.Horloge` (`text(level)`, `hour(dayTime)`, `minuteOfDay(dayTime)`) et la date avec `fr.lapapeterie.temps.WorldCalendar` (même API que l'ancien calendrier de MinePhone). Ne pas calculer l'heure directement depuis `getDayTime()`.
 - Saison : `fr.lapapeterie.temps.Saison.of(dayTime)` (`PRINTEMPS`, `ETE`, `AUTOMNE`, `HIVER`, champ `nom`). Météo : `fr.lapapeterie.temps.Meteo` (`temperature(level, pos)`, `temperature(base, dayTime, pluie)`, `ciel(level, pos)`, `snow`, `isDay`).
 - Lever et coucher du soleil du jour : `Horloge.sunriseMinute(dayTime)` / `sunsetMinute(dayTime)` (minute de la journée), `sunriseText` / `sunsetText` (« 06:00 »).
+- Prévisions : `Meteo.previsions()` (liste de `Prevision` : `type()` CLAIR/PLUIE/ORAGE, `debut()` / `fin()` en dayTime, `jourDebut()` / `jourFin()`, `texte()`), `Meteo.actuelle(dayTime)`, `Meteo.prochainePluie(dayTime)`, `Meteo.prochaine(dayTime, type)`, `Meteo.typeA(dayTime)`. Synchronisées aux clients.
+- Météo : le mod coupe `doWeatherCycle` et applique la période prévue. Il remet les compteurs vanilla à 0 : un compteur non nul (ou un changement de pluie/orage) signale un `/weather`, dont la durée remplace la période en cours.
 - Neige d'hiver : un mixin client sur `Biome#getPrecipitationAt` renvoie la neige au lieu de la pluie, uniquement sur le fil de rendu. Le serveur (même intégré en solo) voit toujours de la pluie : `shouldSnow` / `shouldFreeze` ne sont pas touchés, donc aucune neige ni glace ne se forme.
 - Le serveur envoie ses réglages aux clients à la connexion et à chaque changement.
 
