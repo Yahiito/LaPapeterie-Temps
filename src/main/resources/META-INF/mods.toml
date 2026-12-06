@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/Yahiito/LaPapeterie-Temps/issues"
+
+[[mods]]
+modId="lapapeterie_temps"
+version="${mod_version}"
+displayName="La Papeterie - Temps"
+authors="Yahiito"
+description='''Durée des journées réglable, lever et coucher du soleil selon la saison, et calendrier du monde commun à tous les mods La Papeterie (/date, /temps).'''
+
+[[dependencies.lapapeterie_temps]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lapapeterie_temps]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
