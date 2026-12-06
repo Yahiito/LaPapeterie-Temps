@@ -30,6 +30,7 @@
 - Une journée complète (24 h dans le jeu) dure le temps réel que vous choisissez : `/temps 48` = 48 minutes réelles (72 par défaut, contre 20 dans Minecraft).
 - Le temps avance en douceur, sans saut d'heure.
 - **Pause** et reprise du temps en une commande.
+- `/time set` ne remonte jamais le temps : il avance jusqu'à la prochaine heure demandée, le calendrier continue.
 
 ### 🌅 Saisons
 - Le soleil se lève et se couche **selon la période de l'année** : en été il fait jour de **6h à 22h**, en hiver de **8h30 à 18h** (réglable).
