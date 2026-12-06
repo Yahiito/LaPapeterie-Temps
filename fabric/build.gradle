@@ -1,0 +1,36 @@
+// Version Fabric : build séparé (lancer depuis la racine : ./gradlew -p fabric build).
+// Le code commun est pris dans ../src/main/java ; seules l'entrée du mod et le réseau sont propres à Fabric.
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+}
+
+version = mod_version
+group = 'fr.lapapeterie'
+base { archivesName = "${mod_id}-fabric" }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
+
+sourceSets.main.java {
+    srcDir '../src/main/java'
+    // Propres à Forge : remplacés par leur version Fabric (même nom, même API).
+    def forgeOnly = ['LaPapeterieTemps.java', 'Reseau.java']
+    def forgeSrc = file('../src').toPath()
+    exclude { e -> !e.directory && e.name in forgeOnly && e.file.toPath().startsWith(forgeSrc) }
+}
+
+loom {
+    mixin.defaultRefmapName = 'lapapeterie_temps.refmap.json'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+}

@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.event.CommandEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -169,13 +168,12 @@ public final class TempsServeur {
      * /time set ne remonte jamais le temps : il avance jusqu'au prochain moment demandé, lu sur l'horloge
      * (ex. 18 h le lundi, /time set 6000 → mardi 12 h). Le calendrier continue donc d'avancer.
      */
-    static void onCommand(CommandEvent e) {
-        String in = e.getParseResults().getReader().getString().trim();
+    public static boolean timeSet(String in, CommandSourceStack src) {
+        in = in.trim();
         if (in.startsWith("/")) in = in.substring(1);
         String[] a = in.split("\\s+");
-        if (a.length != 3 || !a[0].equalsIgnoreCase("time") || !a[1].equalsIgnoreCase("set")) return;
-        CommandSourceStack src = e.getParseResults().getContext().getSource();
-        if (!src.hasPermission(2)) return;
+        if (a.length != 3 || !a[0].equalsIgnoreCase("time") || !a[1].equalsIgnoreCase("set")) return false;
+        if (!src.hasPermission(2)) return false;
         long target;
         switch (a[2].toLowerCase()) {
             case "day" -> target = 1000;
@@ -195,17 +193,17 @@ public final class TempsServeur {
                 try {
                     target = (long) (Double.parseDouble(v) * mul);
                 } catch (NumberFormatException ex) {
-                    return;
+                    return false;
                 }
             }
         }
-        e.setCanceled(true);
         MinecraftServer s = src.getServer();
         double cur = Horloge.clockOf(s.overworld().getDayTime());
         double delta = Math.floorMod(Math.floorMod(target, 24000) - (long) Math.floor(cur), 24000);
         setClock(s, Math.floor(cur) + delta);
         long now = s.overworld().getDayTime();
         src.sendSuccess(() -> Component.literal("Heure réglée : " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)), true);
+        return true;
     }
 
     static void register(CommandDispatcher<CommandSourceStack> disp) {

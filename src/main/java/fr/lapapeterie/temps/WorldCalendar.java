@@ -7,7 +7,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -161,15 +160,18 @@ public final class WorldCalendar {
 
     // ------------------------------------------------------------ fichier & réseau
 
+    /** Dossier config/ du jeu, donné par le loader (Forge ou Fabric) au démarrage. */
+    public static Path configDir = Path.of("config");
+
     private static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("lapapeterie-temps.json");
+        return configDir.resolve("lapapeterie-temps.json");
     }
 
     public static void load() {
         try {
             Path f = file();
             // Première fois : on reprend le calendrier de MinePhone s'il existe (même format).
-            if (!Files.exists(f)) f = FMLPaths.CONFIGDIR.get().resolve("minephone-calendrier.json");
+            if (!Files.exists(f)) f = configDir.resolve("minephone-calendrier.json");
             if (Files.exists(f)) {
                 Config c = GSON.fromJson(Files.readString(f, StandardCharsets.UTF_8), Config.class);
                 if (c != null) cfg = sane(c);

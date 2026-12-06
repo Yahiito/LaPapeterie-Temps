@@ -19,6 +19,7 @@ public class LaPapeterieTemps {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public LaPapeterieTemps() {
+        WorldCalendar.configDir = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get();
         Reseau.register();
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener((ServerStartingEvent e) -> TempsServeur.start(e.getServer()));
@@ -30,6 +31,9 @@ public class LaPapeterieTemps {
             if (e.getEntity() instanceof ServerPlayer p) Reseau.send(p);
         });
         bus.addListener((RegisterCommandsEvent e) -> TempsServeur.register(e.getDispatcher()));
-        bus.addListener((CommandEvent e) -> TempsServeur.onCommand(e));
+        bus.addListener((CommandEvent e) -> {
+            var r = e.getParseResults();
+            if (TempsServeur.timeSet(r.getReader().getString(), r.getContext().getSource())) e.setCanceled(true);
+        });
     }
 }

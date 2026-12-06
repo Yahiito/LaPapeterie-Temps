@@ -6,6 +6,7 @@
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
 ![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Fabric](https://img.shields.io/badge/Fabric-0.16-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-17-007396)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
 
@@ -55,9 +56,17 @@
 
 ## 📦 Installation
 
+Le mod existe pour **Forge** et pour **Fabric** (Minecraft 1.20.1), avec les mêmes fonctionnalités.
+
+**Forge**
 1. Installer **Minecraft Forge 1.20.1** (47.x).
 2. Placer `lapapeterie_temps-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients** (les clients en ont besoin pour afficher la bonne heure et la date).
-3. Ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
+
+**Fabric**
+1. Installer **Fabric Loader** pour Minecraft 1.20.1 et **Fabric API**.
+2. Placer `lapapeterie_temps-fabric-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients**.
+
+Dans les deux cas :  Ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
 
 ## 🎮 Prise en main
 
@@ -113,9 +122,12 @@
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build       # → build/libs/lapapeterie_temps-1.0.0.jar
+./gradlew build       # → build/libs/lapapeterie_temps-1.0.0.jar (Forge)
+./gradlew -p fabric build   # → fabric/build/libs/lapapeterie_temps-fabric-1.0.0.jar (Fabric)
 ./gradlew runClient   # lancer un client de test
 ```
+
+Le code commun (horloge, calendrier, saisons, météo, commandes) est dans `src/main/java` et sert aux deux versions. Seuls l'entrée du mod et le réseau sont propres à chaque loader : `src/main/java` pour Forge, `fabric/src/main/java` pour Fabric (`/time set` y est intercepté par un mixin, Fabric n'ayant pas d'événement de commande).
 
 ## 🧩 La suite La Papeterie
 

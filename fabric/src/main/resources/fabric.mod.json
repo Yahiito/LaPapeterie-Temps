@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_temps",
+  "version": "${version}",
+  "name": "La Papeterie - Temps",
+  "description": "Durée des journées réglable, lever et coucher du soleil selon la saison, météo prévue et calendrier du monde commun à tous les mods La Papeterie (/date, /meteo, /temps).",
+  "authors": ["Yahiito"],
+  "contact": { "sources": "https://github.com/Yahiito/LaPapeterie-Temps" },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.lapapeterie.temps.LaPapeterieTemps"],
+    "client": ["fr.lapapeterie.temps.LaPapeterieTemps::client"]
+  },
+  "mixins": ["lapapeterie_temps.fabric.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
