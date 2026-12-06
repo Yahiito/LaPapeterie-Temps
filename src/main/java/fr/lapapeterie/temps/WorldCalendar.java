@@ -50,6 +50,8 @@ public final class WorldCalendar {
         public int summerDay = 21, summerMonth = 6;
         /** Écart de température (°C) entre la moyenne et le plein été / plein hiver. */
         public double seasonTempAmplitude = 8;
+        /** En hiver, la pluie des biomes tempérés s'affiche en neige (sans neige ni glace au sol). */
+        public boolean winterSnow = true;
     }
 
     public record Date(int year, int month, int day, int weekday, long index) {
@@ -227,6 +229,7 @@ public final class WorldCalendar {
         t.putInt("sd", c.summerDay);
         t.putInt("sm", c.summerMonth);
         t.putDouble("amp", c.seasonTempAmplitude);
+        t.putBoolean("snow", c.winterSnow);
         long[][] tl = timeline;
         t.putLongArray("tlt", tl[0]);
         t.putLongArray("tlg", tl[1]);
@@ -255,6 +258,7 @@ public final class WorldCalendar {
         c.summerDay = t.getInt("sd");
         c.summerMonth = t.getInt("sm");
         c.seasonTempAmplitude = t.getDouble("amp");
+        c.winterSnow = t.getBoolean("snow");
         cfg = sane(c);
         if (t.contains("tlt")) timeline = new long[][]{t.getLongArray("tlt"), t.getLongArray("tlg")};
     }

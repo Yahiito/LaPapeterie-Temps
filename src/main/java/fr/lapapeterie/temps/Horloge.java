@@ -76,6 +76,32 @@ public final class Horloge {
         return String.format("%dh%02d", m / 60 % 24, m % 60);
     }
 
+    /** Heure du lever du soleil (minute de la journée, 0 = minuit) du jour contenant cet instant. */
+    public static int sunriseMinute(long dayTime) {
+        return (int) Math.round((sun(sunDay(dayTime))[0] / 1000 + 6) * 60);
+    }
+
+    /** Heure du coucher du soleil (minute de la journée, 0 = minuit) du jour contenant cet instant. */
+    public static int sunsetMinute(long dayTime) {
+        return (int) Math.round((sun(sunDay(dayTime))[1] / 1000 + 6) * 60) % 1440;
+    }
+
+    /** « 06:00 ». */
+    public static String sunriseText(long dayTime) {
+        int m = sunriseMinute(dayTime);
+        return String.format("%02d:%02d", m / 60, m % 60);
+    }
+
+    /** « 22:00 ». */
+    public static String sunsetText(long dayTime) {
+        int m = sunsetMinute(dayTime);
+        return String.format("%02d:%02d", m / 60, m % 60);
+    }
+
+    private static long sunDay(long dayTime) {
+        return Math.floorDiv((long) Math.floor(clockOf(dayTime)), 24000);
+    }
+
     /** Lever et coucher du jour contenant cet instant : « 6h00 – 22h00 ». */
     public static String sunText(long dayTime) {
         long n = Math.floorDiv((long) Math.floor(clockOf(dayTime)), 24000);

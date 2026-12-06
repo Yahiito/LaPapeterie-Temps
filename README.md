@@ -38,6 +38,7 @@
 - Le jour le plus long tombe le **21 juin** par défaut. Les saisons suivent les solstices et équinoxes : été au 21 juin, automne trois mois plus tard, hiver au 21 décembre, printemps au 21 mars.
 
 ### 🌦️ Météo
+- **Neige d'hiver** : en hiver, la pluie tombe en neige même dans les biomes tempérés (plaine, forêt…), mais **rien ne reste au sol** : ni couche de neige, ni glace. Les biomes chauds (jungle, savane) gardent la pluie. Désactivable (`winterSnow`).
 - Température qui suit l'heure **et la saison** (plus chaud l'été, plus froid l'hiver), état du ciel (ensoleillé, pluie, neige, orage, nuit claire), pour MinePhone et les autres mods.
 
 ### 📅 Calendrier du monde
@@ -88,6 +89,7 @@
 | `offsetDays` | `0` | Décalage de date (réglé par `/temps date set`). |
 | `announce` | `true` | Annonce du nouveau jour dans le chat. |
 | `seasonTempAmplitude` | `8` | Écart de température (°C) entre la moyenne et le plein été / plein hiver. |
+| `winterSnow` | `true` | Neige d'hiver dans les biomes tempérés (affichage seulement). |
 
 ## 🔧 Fonctionnement technique
 
@@ -95,6 +97,8 @@
 - Il tient une **horloge** (1000 ticks = 1 h, 0 = 6h) : le lever du soleil est placé à l'instant Minecraft 0 et le coucher à 12000, donc le soleil avance plus lentement le jour en été et plus vite en hiver.
 - Pour les autres mods, l'heure se lit avec `fr.lapapeterie.temps.Horloge` (`text(level)`, `hour(dayTime)`, `minuteOfDay(dayTime)`) et la date avec `fr.lapapeterie.temps.WorldCalendar` (même API que l'ancien calendrier de MinePhone). Ne pas calculer l'heure directement depuis `getDayTime()`.
 - Saison : `fr.lapapeterie.temps.Saison.of(dayTime)` (`PRINTEMPS`, `ETE`, `AUTOMNE`, `HIVER`, champ `nom`). Météo : `fr.lapapeterie.temps.Meteo` (`temperature(level, pos)`, `temperature(base, dayTime, pluie)`, `ciel(level, pos)`, `snow`, `isDay`).
+- Lever et coucher du soleil du jour : `Horloge.sunriseMinute(dayTime)` / `sunsetMinute(dayTime)` (minute de la journée), `sunriseText` / `sunsetText` (« 06:00 »).
+- Neige d'hiver : un mixin client sur `Biome#getPrecipitationAt` renvoie la neige au lieu de la pluie, uniquement sur le fil de rendu. Le serveur (même intégré en solo) voit toujours de la pluie : `shouldSnow` / `shouldFreeze` ne sont pas touchés, donc aucune neige ni glace ne se forme.
 - Le serveur envoie ses réglages aux clients à la connexion et à chaque changement.
 
 ## 🛠️ Compiler depuis les sources

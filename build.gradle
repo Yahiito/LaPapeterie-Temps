@@ -2,6 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = mod_version
@@ -33,13 +34,24 @@ minecraft {
             }
         }
         client {}
+        configureEach {
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+        }
         server {
             args '--nogui'
         }
     }
 }
 
+// Mixin côté client : neige d'hiver (rendu seulement).
+mixin {
+    add sourceSets.main, 'lapapeterie_temps.refmap.json'
+    config 'lapapeterie_temps.mixins.json'
+}
+
 dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
@@ -59,7 +71,8 @@ tasks.named('jar', Jar).configure {
             'Specification-Version'   : '1',
             'Implementation-Title'    : project.name,
             'Implementation-Version'  : project.jar.archiveVersion,
-            'Implementation-Vendor'   : 'La Papeterie'
+            'Implementation-Vendor'   : 'La Papeterie',
+            'MixinConfigs'            : 'lapapeterie_temps.mixins.json'
         ])
     }
     finalizedBy 'reobfJar'
