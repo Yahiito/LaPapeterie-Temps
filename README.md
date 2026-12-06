@@ -66,7 +66,7 @@ Le mod existe pour **Forge** et pour **Fabric** (Minecraft 1.20.1), avec les mê
 1. Installer **Fabric Loader** pour Minecraft 1.20.1 et **Fabric API**.
 2. Placer `lapapeterie_temps-fabric-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients**.
 
-Dans les deux cas :  Ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
+Dans les deux cas, ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
 
 ## 🎮 Prise en main
 
