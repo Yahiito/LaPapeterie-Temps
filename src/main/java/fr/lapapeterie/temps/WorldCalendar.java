@@ -48,6 +48,8 @@ public final class WorldCalendar {
         public double winterSunrise = 8.5, winterSunset = 18.0;
         /** Date du jour le plus long (jour, mois). Le plus court est six mois plus tard. */
         public int summerDay = 21, summerMonth = 6;
+        /** Écart de température (°C) entre la moyenne et le plein été / plein hiver. */
+        public double seasonTempAmplitude = 8;
     }
 
     public record Date(int year, int month, int day, int weekday, long index) {
@@ -192,6 +194,7 @@ public final class WorldCalendar {
         c.dayLengthMinutes = Math.min(10000, c.dayLengthMinutes);
         if (!validSun(c.summerSunrise, c.summerSunset)) { c.summerSunrise = d.summerSunrise; c.summerSunset = d.summerSunset; }
         if (!validSun(c.winterSunrise, c.winterSunset)) { c.winterSunrise = d.winterSunrise; c.winterSunset = d.winterSunset; }
+        if (!(c.seasonTempAmplitude >= 0 && c.seasonTempAmplitude <= 50)) c.seasonTempAmplitude = d.seasonTempAmplitude;
         if (c.summerMonth < 1 || c.summerMonth > c.monthsPerYear) c.summerMonth = Math.min(d.summerMonth, c.monthsPerYear);
         if (c.summerDay < 1 || c.summerDay > c.daysPerMonth) c.summerDay = Math.min(d.summerDay, c.daysPerMonth);
         return c;
@@ -223,6 +226,7 @@ public final class WorldCalendar {
         t.putDouble("ws", c.winterSunset);
         t.putInt("sd", c.summerDay);
         t.putInt("sm", c.summerMonth);
+        t.putDouble("amp", c.seasonTempAmplitude);
         long[][] tl = timeline;
         t.putLongArray("tlt", tl[0]);
         t.putLongArray("tlg", tl[1]);
@@ -250,6 +254,7 @@ public final class WorldCalendar {
         c.winterSunset = t.getDouble("ws");
         c.summerDay = t.getInt("sd");
         c.summerMonth = t.getInt("sm");
+        c.seasonTempAmplitude = t.getDouble("amp");
         cfg = sane(c);
         if (t.contains("tlt")) timeline = new long[][]{t.getLongArray("tlt"), t.getLongArray("tlg")};
     }

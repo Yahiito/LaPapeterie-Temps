@@ -27,14 +27,17 @@
 ## ✨ Fonctionnalités
 
 ### ⏱️ Durée des journées
-- Une journée complète (24 h dans le jeu) dure le temps réel que vous choisissez : **72 minutes** par défaut, contre 20 dans Minecraft.
-- Le temps avance en douceur, sans saut d'heure (remplace Time System Overclocked, qui sautait de 5h59 à 7h).
+- Une journée complète (24 h dans le jeu) dure le temps réel que vous choisissez : `/temps 48` = 48 minutes réelles (72 par défaut, contre 20 dans Minecraft).
+- Le temps avance en douceur, sans saut d'heure.
 - **Pause** et reprise du temps en une commande.
 
 ### 🌅 Saisons
 - Le soleil se lève et se couche **selon la période de l'année** : en été il fait jour de **6h à 22h**, en hiver de **8h30 à 18h** (réglable).
 - Entre les deux, la longueur du jour change un peu chaque jour, comme dans la réalité.
-- Le jour le plus long tombe le **21 juin** par défaut.
+- Le jour le plus long tombe le **21 juin** par défaut. Les saisons suivent les solstices et équinoxes : été au 21 juin, automne trois mois plus tard, hiver au 21 décembre, printemps au 21 mars.
+
+### 🌦️ Météo
+- Température qui suit l'heure **et la saison** (plus chaud l'été, plus froid l'hiver), état du ciel (ensoleillé, pluie, neige, orage, nuit claire), pour MinePhone et les autres mods.
 
 ### 📅 Calendrier du monde
 - Un seul calendrier pour tout le serveur : un jour du jeu = un jour du calendrier, le jour change à **minuit**.
@@ -49,12 +52,12 @@
 
 1. Installer **Minecraft Forge 1.20.1** (47.x).
 2. Placer `lapapeterie_temps-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients** (les clients en ont besoin pour afficher la bonne heure et la date).
-3. Retirer **Time System Overclocked** s'il est installé : ce mod le remplace.
+3. Ne pas installer d'autre mod qui change la durée des journées (ex. Time System Overclocked) : ils se gêneraient.
 
 ## 🎮 Prise en main
 
 1. Tapez `/date` : la date, l'heure et les heures de lever et de coucher du soleil s'affichent.
-2. Un admin règle la durée d'une journée : `/temps duree 60` (une journée = 60 minutes réelles).
+2. Un admin règle la durée d'une journée : `/temps 48` (une journée = 48 minutes réelles).
 3. Pour choisir la date du jour : `/temps date set 21 6 2010`.
 4. Les autres réglages (heures du soleil en été et en hiver, noms des mois…) se font dans `config/lapapeterie-temps.json`, puis `/temps reload`.
 
@@ -64,7 +67,7 @@
 |---|---|---|
 | `/date` | Tous | Date, heure, lever et coucher du soleil du jour. |
 | `/temps` ou `/temps info` | Admin | Résumé : date, soleil, durée d'une journée, réglages été/hiver. |
-| `/temps duree <minutes>` | Admin | Durée réelle d'une journée complète (1 à 10000). |
+| `/temps <minutes>` (ou `/temps duree <minutes>`) | Admin | Durée réelle d'une journée complète (1 à 10000). |
 | `/temps pause` / `/temps reprendre` | Admin | Arrête ou relance le temps. |
 | `/temps date set <jour> <mois> <année>` | Admin | Choisit la date du jour. |
 | `/temps reload` | Admin | Relit `config/lapapeterie-temps.json`. |
@@ -83,12 +86,14 @@
 | `months`, `weekdays`, `firstWeekday` | noms français, `0` | Noms des mois et des jours. |
 | `offsetDays` | `0` | Décalage de date (réglé par `/temps date set`). |
 | `announce` | `true` | Annonce du nouveau jour dans le chat. |
+| `seasonTempAmplitude` | `8` | Écart de température (°C) entre la moyenne et le plein été / plein hiver. |
 
 ## 🔧 Fonctionnement technique
 
 - Le mod coupe `doDaylightCycle` et fait avancer lui-même le temps du monde.
 - Il tient une **horloge** (1000 ticks = 1 h, 0 = 6h) : le lever du soleil est placé à l'instant Minecraft 0 et le coucher à 12000, donc le soleil avance plus lentement le jour en été et plus vite en hiver.
 - Pour les autres mods, l'heure se lit avec `fr.lapapeterie.temps.Horloge` (`text(level)`, `hour(dayTime)`, `minuteOfDay(dayTime)`) et la date avec `fr.lapapeterie.temps.WorldCalendar` (même API que l'ancien calendrier de MinePhone). Ne pas calculer l'heure directement depuis `getDayTime()`.
+- Saison : `fr.lapapeterie.temps.Saison.of(dayTime)` (`PRINTEMPS`, `ETE`, `AUTOMNE`, `HIVER`, champ `nom`). Météo : `fr.lapapeterie.temps.Meteo` (`temperature(level, pos)`, `temperature(base, dayTime, pluie)`, `ciel(level, pos)`, `snow`, `isDay`).
 - Le serveur envoie ses réglages aux clients à la connexion et à chaque changement.
 
 ## 🛠️ Compiler depuis les sources

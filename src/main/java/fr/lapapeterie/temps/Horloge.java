@@ -17,10 +17,7 @@ public final class Horloge {
     /** Lever et coucher (en ticks d'horloge depuis 6 h, au jour {@code n}) : {xr, xs}. */
     static double[] sun(long n) {
         WorldCalendar.Config c = WorldCalendar.cfg;
-        int dpy = WorldCalendar.daysPerYear();
-        long doy = Math.floorMod(WorldCalendar.of(n).index(), dpy);
-        long summer = (long) (c.summerMonth - 1) * Math.max(1, c.daysPerMonth) + (c.summerDay - 1);
-        double f = (1 + Math.cos(2 * Math.PI * (doy - summer) / dpy)) / 2; // 1 au jour le plus long, 0 au plus court
+        double f = Saison.summerFactor(n); // 1 au jour le plus long, 0 au plus court
         double rise = c.winterSunrise + (c.summerSunrise - c.winterSunrise) * f;
         double set = c.winterSunset + (c.summerSunset - c.winterSunset) * f;
         return new double[]{(rise - 6) * 1000, (set - 6) * 1000};

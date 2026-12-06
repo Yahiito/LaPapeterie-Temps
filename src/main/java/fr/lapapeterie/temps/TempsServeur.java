@@ -209,17 +209,14 @@ public final class TempsServeur {
         disp.register(Commands.literal("date").executes(c -> {
             long now = c.getSource().getServer().overworld().getDayTime();
             c.getSource().sendSuccess(() -> Component.literal("§b📅 " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)
-                    + " §7(soleil : " + Horloge.sunText(now) + ")"), false);
+                    + " §7(" + Saison.of(now).nom + ", soleil : " + Horloge.sunText(now) + ")"), false);
             return 1;
         }));
         disp.register(Commands.literal("temps").requires(src -> src.hasPermission(2))
                 .executes(TempsServeur::info)
+                .then(Commands.argument("minutes", DoubleArgumentType.doubleArg(1, 10000)).executes(TempsServeur::setLength))
                 .then(Commands.literal("info").executes(TempsServeur::info))
-                .then(Commands.literal("duree")
-                        .then(Commands.argument("minutes", DoubleArgumentType.doubleArg(1, 10000)).executes(c -> {
-                            WorldCalendar.cfg.dayLengthMinutes = DoubleArgumentType.getDouble(c, "minutes");
-                            return changed(c, "Une journée dure maintenant " + fmt(WorldCalendar.cfg.dayLengthMinutes) + " min réelles");
-                        })))
+                .then(Commands.literal("duree").then(Commands.argument("minutes", DoubleArgumentType.doubleArg(1, 10000)).executes(TempsServeur::setLength)))
                 .then(Commands.literal("pause").executes(c -> {
                     WorldCalendar.cfg.paused = true;
                     return changed(c, "Temps arrêté");
@@ -252,11 +249,16 @@ public final class TempsServeur {
                                         })))))));
     }
 
+    private static int setLength(CommandContext<CommandSourceStack> c) {
+        WorldCalendar.cfg.dayLengthMinutes = DoubleArgumentType.getDouble(c, "minutes");
+        return changed(c, "Une journée dure maintenant " + fmt(WorldCalendar.cfg.dayLengthMinutes) + " min réelles");
+    }
+
     private static int info(CommandContext<CommandSourceStack> c) {
         WorldCalendar.Config k = WorldCalendar.cfg;
         long now = c.getSource().getServer().overworld().getDayTime();
         c.getSource().sendSuccess(() -> Component.literal("§b📅 " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)
-                + "\n§7Soleil aujourd'hui : " + Horloge.sunText(now)
+                + "\n§7" + Saison.of(now).nom + ", soleil aujourd'hui : " + Horloge.sunText(now)
                 + "\n§7Journée : " + fmt(k.dayLengthMinutes) + " min réelles" + (k.paused ? " §c(temps arrêté)" : "")
                 + "\n§7Été (" + k.summerDay + "/" + k.summerMonth + ") : " + Horloge.hhmm(k.summerSunrise) + " – " + Horloge.hhmm(k.summerSunset)
                 + ", hiver : " + Horloge.hhmm(k.winterSunrise) + " – " + Horloge.hhmm(k.winterSunset)), false);
