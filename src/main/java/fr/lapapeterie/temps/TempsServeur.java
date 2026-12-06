@@ -277,7 +277,7 @@ public final class TempsServeur {
                 + "\n§7" + Saison.of(now).nom + ", soleil aujourd'hui : " + Horloge.sunText(now)
                 + "\n§7Journée : " + fmt(k.dayLengthMinutes) + " min réelles" + (k.paused ? " §c(temps arrêté)" : "")
                 + "\n§7Été (" + k.summerDay + "/" + k.summerMonth + ") : " + Horloge.hhmm(k.summerSunrise) + " – " + Horloge.hhmm(k.summerSunset)
-                + ", hiver : " + Horloge.hhmm(k.winterSunrise) + " – " + Horloge.hhmm(k.winterSunset)), false);
+                + ", jour le plus court " + Horloge.hhmm(k.winterSunrise) + " – " + Horloge.hhmm(k.winterSunset)), false);
         return 1;
     }
 
