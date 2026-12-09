@@ -67,6 +67,7 @@ final class MeteoServeur {
         ServerLevel lv = s.overworld();
         GameRules.BooleanValue cycle = lv.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE);
         if (cycle.get()) cycle.set(false, s); // c'est Temps qui décide de la météo
+        // Drapeaux demandés (pas lv.isRaining() : le niveau de pluie monte progressivement, faux écart).
         ServerLevelData d = s.getWorldData().overworldData();
 
         List<Prevision> l = new ArrayList<>(Meteo.previsions);
@@ -75,9 +76,9 @@ final class MeteoServeur {
         // Météo changée par quelqu'un d'autre (/weather, mod…) : elle devient la période en cours.
         int clear = d.getClearWeatherTime(), rain = d.getRainTime();
         boolean extern = clear > 0 || rain > 0
-                || applied && (lv.isRaining() != lastRain || lv.isThundering() != lastThunder);
+                || applied && (d.isRaining() != lastRain || d.isThundering() != lastThunder);
         if (extern) {
-            Prevision.Type t = lv.isThundering() ? Prevision.Type.ORAGE : lv.isRaining() ? Prevision.Type.PLUIE : Prevision.Type.CLAIR;
+            Prevision.Type t = d.isThundering() ? Prevision.Type.ORAGE : d.isRaining() ? Prevision.Type.PLUIE : Prevision.Type.CLAIR;
             int ticks = t == Prevision.Type.CLAIR ? clear : rain;
             double len = ticks > 0 ? ticks * Math.max(speed, 1e-6) : duration(t, clock);
             l.clear();
@@ -91,7 +92,7 @@ final class MeteoServeur {
             changed = true;
         }
         if (l.isEmpty()) {
-            Prevision.Type t = lv.isThundering() ? Prevision.Type.ORAGE : lv.isRaining() ? Prevision.Type.PLUIE : Prevision.Type.CLAIR;
+            Prevision.Type t = d.isThundering() ? Prevision.Type.ORAGE : d.isRaining() ? Prevision.Type.PLUIE : Prevision.Type.CLAIR;
             l.add(new Prevision(t, clock, clock + duration(t, clock)));
             changed = true;
         }
@@ -105,7 +106,7 @@ final class MeteoServeur {
         // Application de la période en cours (le compteur vanilla reste à 0 : un écart signale un /weather).
         Prevision cur = l.get(0).start() <= clock ? l.get(0) : null;
         boolean wantRain = cur != null && cur.type() != Prevision.Type.CLAIR, wantThunder = cur != null && cur.type() == Prevision.Type.ORAGE;
-        if (extern || lv.isRaining() != wantRain || lv.isThundering() != wantThunder) {
+        if (extern || d.isRaining() != wantRain || d.isThundering() != wantThunder) {
             lv.setWeatherParameters(0, 0, wantRain, wantThunder);
         }
         lastRain = wantRain;
