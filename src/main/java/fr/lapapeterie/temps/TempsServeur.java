@@ -197,16 +197,31 @@ public final class TempsServeur {
                 }
             }
         }
+        timeSetTo(src, target);
+        return true;
+    }
+
+    /** Avance jusqu'au prochain instant « target » (ticks du jour) sans jamais reculer le calendrier. */
+    static int timeSetTo(CommandSourceStack src, long target) {
         MinecraftServer s = src.getServer();
         double cur = Horloge.clockOf(s.overworld().getDayTime());
         double delta = Math.floorMod(Math.floorMod(target, 24000) - (long) Math.floor(cur), 24000);
         setClock(s, Math.floor(cur) + delta);
         long now = s.overworld().getDayTime();
         src.sendSuccess(() -> Component.literal("Heure réglée : " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)), true);
-        return true;
+        return 1;
     }
 
     static void register(CommandDispatcher<CommandSourceStack> disp) {
+        // Remplace l'exécution du /time set vanilla (Brigadier fusionne les nœuds) : couvre aussi execute, fonctions, blocs de commande.
+        var set = Commands.literal("set")
+                .then(Commands.literal("day").executes(c -> timeSetTo(c.getSource(), 1000)))
+                .then(Commands.literal("noon").executes(c -> timeSetTo(c.getSource(), 6000)))
+                .then(Commands.literal("night").executes(c -> timeSetTo(c.getSource(), 13000)))
+                .then(Commands.literal("midnight").executes(c -> timeSetTo(c.getSource(), 18000)))
+                .then(Commands.argument("time", net.minecraft.commands.arguments.TimeArgument.time())
+                        .executes(c -> timeSetTo(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "time"))));
+        disp.register(Commands.literal("time").requires(x -> x.hasPermission(2)).then(set));
         disp.register(Commands.literal("date").executes(c -> {
             long now = c.getSource().getServer().overworld().getDayTime();
             c.getSource().sendSuccess(() -> Component.literal("§b📅 " + WorldCalendar.ofTime(now).full() + ", " + Horloge.text(now)
