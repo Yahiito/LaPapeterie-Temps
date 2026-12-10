@@ -11,7 +11,7 @@ public final class Meteo {
 
     static volatile java.util.List<Prevision> previsions = java.util.List.of();
 
-    /** Toutes les prévisions connues, de la période en cours à environ 5 jours plus tard, dans l'ordre. */
+    /** Toutes les prévisions connues, de la période en cours à environ 16 jours plus tard, dans l'ordre. */
     public static java.util.List<Prevision> previsions() {
         return previsions;
     }

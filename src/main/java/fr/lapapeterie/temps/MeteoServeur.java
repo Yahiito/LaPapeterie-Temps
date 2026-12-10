@@ -17,13 +17,13 @@ import java.util.Random;
 
 /**
  * Météo planifiée par Temps : une suite de périodes (beau temps, pluie, orage) tirées au sort selon la saison,
- * connue environ 5 jours à l'avance. Le cycle météo de Minecraft est coupé ; Temps applique la période en cours.
+ * connue environ 16 jours à l'avance. Le cycle météo de Minecraft est coupé ; Temps applique la période en cours.
  * Un /weather (ou tout autre mod qui change la météo) remplace la période en cours et les prévisions sont
  * recalculées à partir de sa fin.
  */
 final class MeteoServeur {
     /** Horizon des prévisions (ticks d'horloge). */
-    private static final double HORIZON = 5 * 24000;
+    private static final double HORIZON = 16 * 24000;
     private static final Random RND = new Random();
 
     private static Path file;
